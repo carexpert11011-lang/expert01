@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>Car Expert | خبير أعطال السيارات</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #1a1a2e;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .dashboard {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #0f0f1a;
+            border-radius: 20px;
+            padding: 20px;
+            color: white;
+        }
+        h1 { color: #4c9aff; text-align: center; margin-bottom: 20px; }
+        
+        /* أيقونة الشات */
+        .chat-icon {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 60px;
+            height: 60px;
+            background: #4c9aff;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .chat-icon span { font-size: 28px; color: white; }
+        
+        /* نافذة الشات */
+        .chat-window {
+            position: fixed;
+            bottom: 100px;
+            right: 24px;
+            width: 450px;
+            height: 600px;
+            background: #1a1a2e;
+            border-radius: 20px;
+            display: none;
+            flex-direction: column;
+            z-index: 1001;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .chat-window.open { display: flex; }
+        .chat-header {
+            background: #0f0f1a;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #2d2d44;
+            border-radius: 20px 20px 0 0;
+        }
+        .chat-header h4 { color: #4c9aff; margin: 0; }
+        .close-chat {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+        }
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+        }
+        .message {
+            margin-bottom: 12px;
+            display: flex;
+        }
+        .user-message { justify-content: flex-end; }
+        .bot-message { justify-content: flex-start; }
+        .message-content {
+            max-width: 80%;
+            padding: 8px 12px;
+            border-radius: 16px;
+            font-size: 14px;
+        }
+        .user-message .message-content {
+            background: #4c9aff;
+            color: white;
+        }
+        .bot-message .message-content {
+            background: #2d2d44;
+            color: #e4e4e7;
+        }
+        .chat-input-area {
+            background: #0f0f1a;
+            padding: 12px;
+            display: flex;
+            gap: 8px;
+            border-top: 1px solid #2d2d44;
+            flex-wrap: wrap;
+        }
+        .chat-input-area input {
+            flex: 1;
+            background: #1a1a2e;
+            border: 1px solid #2d2d44;
+            border-radius: 24px;
+            padding: 10px;
+            color: white;
+            outline: none;
+        }
+        .chat-input-area button {
+            background: #4c9aff;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+        }
+        .image-upload-btn {
+            background: #2d2d44;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .image-preview {
+            background: #2d2d44;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: #4c9aff;
+            display: inline-block;
+            margin: 4px 8px;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin: 30px 0;
+        }
+        .stat-card {
+            background: #1a1a2e;
+            padding: 20px;
+            border-radius: 16px;
+            text-align: center;
+        }
+        .stat-number { font-size: 32px; font-weight: bold; color: #4c9aff; }
+        .stat-label { color: #888; margin-top: 8px; }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <h1>🚗 Car Expert Dashboard</h1>
+        <div class="stats">
+            <div class="stat-card"><div class="stat-number">2</div><div class="stat-label">Active Car</div></div>
+            <div class="stat-card"><div class="stat-number">6</div><div class="stat-label">Total Car</div></div>
+            <div class="stat-card"><div class="stat-number">6</div><div class="stat-label">Total Drivers</div></div>
+            <div class="stat-card"><div class="stat-number">5</div><div class="stat-label">Total Customers</div></div>
+        </div>
+    </div>
+    
+    <div class="chat-icon" id="chatIcon">
+        <span>💬</span>
+    </div>
+    
+    <div class="chat-window" id="chatWindow">
+        <div class="chat-header">
+            <h4>🚗 Car Expert AI</h4>
+            <button class="close-chat" id="closeChat">✖</button>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="message bot-message">
+                <div class="message-content">👋 مرحباً! اسألني عن مشكلة في سيارتك، أو ارفع صورة للتحليل.</div>
+            </div>
+        </div>
+        <div class="chat-input-area">
+            <button class="image-upload-btn" id="imageUploadBtn">📷</button>
+            <input type="file" id="imageInput" accept="image/*" style="display: none;">
+            <input type="text" id="chatInput" placeholder="اكتب مشكلتك هنا..." autocomplete="off">
+            <button id="sendBtn">➤</button>
+        </div>
+        <div id="imagePreviewArea" style="padding: 0 12px 8px;"></div>
+    </div>
+
+    <script>
+        const chatIcon = document.getElementById('chatIcon');
+        const chatWindow = document.getElementById('chatWindow');
+        const closeChat = document.getElementById('closeChat');
+        const chatMessages = document.getElementById('chatMessages');
+        const chatInput = document.getElementById('chatInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const imageUploadBtn = document.getElementById('imageUploadBtn');
+        const imageInput = document.getElementById('imageInput');
+        const imagePreviewArea = document.getElementById('imagePreviewArea');
+        
+        let currentImageBase64 = null;
+        
+        chatIcon.onclick = () => chatWindow.classList.add('open');
+        closeChat.onclick = () => chatWindow.classList.remove('open');
+        
+        imageUploadBtn.onclick = () => imageInput.click();
+        
+        imageInput.onchange = (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                currentImageBase64 = ev.target.result.split(',')[1];
+                imagePreviewArea.innerHTML = `<div class="image-preview">📷 صورة مرفوعة ✓</div>`;
+            };
+            reader.readAsDataURL(file);
+        };
+        
+        function addMessage(text, isUser) {
+            const div = document.createElement('div');
+            div.className = `message ${isUser ? 'user-message' : 'bot-message'}`;
+            div.innerHTML = `<div class="message-content">${text.replace(/\n/g, '<br>')}</div>`;
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        async function sendMessage() {
+            const msg = chatInput.value.trim();
+            if (!msg && !currentImageBase64) return;
+            
+            let displayMsg = msg || '📷 صورة مرفوعة';
+            addMessage(displayMsg, true);
+            chatInput.value = '';
+            
+            const formData = new FormData();
+            formData.append('problem', msg || 'حلل الصورة المرفوعة');
+            if (currentImageBase64) {
+                formData.append('image', currentImageBase64);
+            }
+            
+            addMessage('⏳ جاري التحليل...', false);
+            
+            try {
+                const res = await fetch('/analyze', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                chatMessages.removeChild(chatMessages.lastChild);
+                addMessage(data.diagnosis, false);
+                if (data.suggestion) {
+                    addMessage(`🔧 أنصحك بحجز خدمة "${data.suggestion}"`, false);
+                }
+            } catch(e) {
+                chatMessages.removeChild(chatMessages.lastChild);
+                addMessage('❌ خطأ في الاتصال', false);
+            }
+            
+            currentImageBase64 = null;
+            imagePreviewArea.innerHTML = '';
+        }
+        
+        sendBtn.onclick = sendMessage;
+        chatInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') sendMessage(); });
+    </script>
+</body>
+</html>
